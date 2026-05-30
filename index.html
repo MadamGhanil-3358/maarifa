@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chemistry Lab: Separate Sugar and Sand | Filtration & Evaporation Simulation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Avoid accidental text selection on drag, but keep readability */
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* main card container */
+        .lab-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fef9e8;
+            border-radius: 3rem;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255,255,255,0.6);
+            overflow: hidden;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s;
+        }
+
+        /* header section */
+        .lab-header {
+            background: #2c3e2f;
+            padding: 1.2rem 2rem;
+            color: #f7f3e0;
+            border-bottom: 5px solid #e6b422;
+        }
+
+        .lab-header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .lab-header h1 small {
+            font-size: 0.9rem;
+            background: #1e2a1c;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: normal;
+            color: #ffeaac;
+        }
+
+        .lab-header p {
+            margin: 8px 0 0;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        /* main two-column layout */
+        .experiment-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            padding: 2rem 2rem 1.8rem;
+        }
+
+        .left-panel {
+            flex: 1.4;
+            min-width: 260px;
+        }
+
+        .right-panel {
+            flex: 2;
+            min-width: 300px;
+            background: #faf3df;
+            border-radius: 2rem;
+            padding: 1.2rem;
+            box-shadow: inset 0 0 0 1px rgba(255,255,200,0.8), 0 8px 18px rgba(0,0,0,0.05);
+        }
+
+        /* apparatus card */
+        .apparatus-card {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9dbc3;
+        }
+
+        .beaker-visual {
+            background: #e9f0f5;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .mixture-show {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .ingredient {
+            text-align: center;
+            background: #f4e5c7;
+            border-radius: 60px;
+            padding: 6px 18px;
+            font-weight: bold;
+            box-shadow: inset 0 1px 3px #0001, 0 3px 6px #0001;
+        }
+
+        .step-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0 10px;
+        }
+
+        .step-btn {
+            background: #3c5e3a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-btn:active {
+            transform: scale(0.97);
+        }
+
+        .step-btn.reset-btn {
+            background: #8b6b4d;
+        }
+
+        .step-btn:hover {
+            background: #2b4829;
+            transform: translateY(-2px);
+        }
+
+        .step-btn.reset-btn:hover {
+            background: #6d523a;
+        }
+
+        .status-area {
+            background: #1f2a1b;
+            color: #eef5db;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            font-family: monospace;
+            font-size: 0.95rem;
+            margin: 15px 0;
+            word-break: break-word;
+        }
+
+        /* explanation area */
+        .explanation {
+            background: #e9dfcb;
+            border-left: 8px solid #dba42b;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .explanation h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .final-products {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1rem;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            border: 1px solid #f0e0c0;
+        }
+
+        .icon-sugar::before {
+            content: "🍬";
+            font-size: 2rem;
+            display: block;
+        }
+
+        .icon-sand::before {
+            content: "🏜️";
+            font-size: 2rem;
+            display: block;
+        }
+
+        .icon-water {
+            font-size: 1.7rem;
+        }
+
+        hr {
+            margin: 16px 0;
+            border-color: #e2d4bb;
+        }
+
+        @media (max-width: 780px) {
+            .experiment-grid {
+                padding: 1rem;
+            }
+            .step-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+<div class="lab-container">
+    <div class="lab-header">
+        <h1>
+            🧪 SEPARATION LAB: Sugar & Sand Mixture
+            <small>Filtration + Evaporation</small>
+        </h1>
+        <p>🔬 Use the scientific method: Dissolve → Filter → Evaporate → Recover pure substances</p>
+    </div>
+
+    <div class="experiment-grid">
+        <!-- Left panel: interactive simulation -->
+        <div class="left-panel">
+            <div class="apparatus-card">
+                <div class="beaker-visual">
+                    <div style="font-weight: bold; font-size: 1.2rem;">⚗️ Current Mixture State</div>
+                    <div class="mixture-show" id="mixtureDisplay">
+                        <!-- dynamic mixture icons -->
+                    </div>
+                    <div id="phaseDescription" style="font-weight: 500; background: #d9cfb0; border-radius: 60px; padding: 5px; margin-top: 8px;">
+                        🔄 Initial solid mixture
+                    </div>
+                </div>
+
+                <div class="step-buttons">
+                    <button class="step-btn" id="dissolveBtn">💧 1. ADD WATER (Dissolve Sugar)</button>
+                    <button class="step-btn" id="filterBtn">🧻 2. FILTRATION (Separate sand)</button>
+                    <button class="step-btn" id="evaporateBtn">🔥 3. EVAPORATION (Recover sugar)</button>
+                    <button class="step-btn reset-btn" id="resetBtn">🔄 RESET Experiment</button>
+                </div>
+
+                <div class="status-area" id="statusMessage">
+                    ✅ Status: Dry mixture of sugar + sand. Ready to begin.
+                </div>
+            </div>
+
+            <div class="explanation">
+                <h3>📖 How to separate sugar from sand? (Scientific Method)</h3>
+                <p><strong>Step 1 – Dissolution:</strong> Add water → sugar dissolves (soluble), sand does not dissolve (insoluble).</p>
+                <p><strong>Step 2 – Filtration:</strong> Pour mixture through filter paper. Sand remains on filter (residue). Sugar solution passes through (filtrate).</p>
+                <p><strong>Step 3 – Evaporation:</strong> Heat the sugar solution → water evaporates, leaving pure sugar crystals behind.</p>
+                <p>✅ You successfully separated the two components using physical properties (solubility and particle size).</p>
+            </div>
+        </div>
+
+        <!-- Right panel: visual products and recovered substances -->
+        <div class="right-panel">
+            <h3 style="margin-top: 0; display: flex; gap: 10px; align-items: center;">📦 Recovered Products & Apparatus</h3>
+            <div id="recoveredContainer" class="final-products">
+                <div class="product-card">
+                    <div class="icon-sand"></div>
+                    <div><strong>🏜️ Sand (Insoluble)</strong></div>
+                    <div id="sandAmount">⏳ Not separated yet</div>
+                </div>
+                <div class="product-card">
+                    <div class="icon-sugar"></div>
+                    <div><strong>🍬 Sugar (Solute)</strong></div>
+                    <div id="sugarAmount">⏳ Not recovered yet</div>
+                </div>
+                <div class="product-card">
+                    <div class="icon-water">💧</div>
+                    <div><strong>💧 Water (Solvent)</strong></div>
+                    <div id="waterStatus">Present in solution</div>
+                </div>
+            </div>
+            <hr>
+            <div style="background: #e2d2b6; border-radius: 1.2rem; padding: 0.5rem 1rem;">
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span>🧪 <strong>Apparatus:</strong> Beaker, stirring rod, filter funnel, filter paper, evaporating dish, heat source.</span>
+                </div>
+                <div style="font-size: 0.85rem; margin-top: 6px;">✨ Each step is based on real chemistry lab procedures. Follow the order: Dissolve ➜ Filter ➜ Evaporate.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simulation state
+    let step = 0;            // 0 = initial mixture (dry solid), 1 = water added (sugar dissolved + sand suspended), 2 = filtration done (sand separated, sugar solution collected), 3 = evaporation done (sugar crystals recovered)
+    let canFilter = false;
+    let canEvaporate = false;
+
+    // DOM elements
+    const mixtureDisplayDiv = document.getElementById('mixtureDisplay');
+    const phaseDescriptionSpan = document.getElementById('phaseDescription');
+    const statusMsgDiv = document.getElementById('statusMessage');
+    const sandAmountSpan = document.getElementById('sandAmount');
+    const sugarAmountSpan = document.getElementById('sugarAmount');
+    const waterStatusSpan = document.getElementById('waterStatus');
+
+    const dissolveBtn = document.getElementById('dissolveBtn');
+    const filterBtn = document.getElementById('filterBtn');
+    const evaporateBtn = document.getElementById('evaporateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Helper: update all UI based on current step
+    function updateUI() {
+        // Update mixture visual and description
+        updateMixtureVisual();
+        updateProductStatus();
+        updateButtonsState();
+        updateStatusMessage();
+    }
+
+    function updateMixtureVisual() {
+        // clear container
+        mixtureDisplayDiv.innerHTML = '';
+        let description = '';
+
+        if (step === 0) {
+            // dry mixture: sugar crystals + sand grains
+            mixtureDisplayDiv.innerHTML = `
+                <div class="ingredient">🍚 Sugar Crystals (solid)</div>
+                <div class="ingredient">🏖️ Sand Grains (solid)</div>
+                <div style="font-size: 2rem;">➕</div>
+            `;
+            description = '🧂 Dry heterogeneous mixture: sugar + sand';
+        } 
+        else if (step === 1) {
+            // water added, sugar dissolved, sand suspended
+            mixtureDisplayDiv.innerHTML = `
+                <div class="ingredient">💧 Water + 🍬 Dissolved sugar (solution)</div>
+                <div class="ingredient">🏜️ Sand (insoluble, settled or suspended)</div>
+                <div style="font-size:1.5rem;">🌀</div>
+            `;
+            description = '💧 Water added → sugar dissolved, sand remains insoluble (cloudy mixture)';
+        }
+        else if (step === 2) {
+            // after filtration: we have separate sand (residue on filter) and sugar solution
+            mixtureDisplayDiv.innerHTML = `
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                    <div class="ingredient">🧻 Filter paper: 🏜️ SAND separated (residue)</div>
+                    <div class="ingredient">🍶 Sugar solution (filtrate) → clear liquid with dissolved sugar</div>
+                </div>
+            `;
+            description = '✔️ Filtration complete: Sand trapped on filter paper. Sugar solution collected in flask.';
+        } 
+        else if (step === 3) {
+            // evaporation done: sugar crystals recovered, water gone
+            mixtureDisplayDiv.innerHTML = `
+                <div class="ingredient">✨ PURE SUGAR CRYSTALS recovered ✨</div>
+                <div class="ingredient">🏜️ Sand already separated in previous step</div>
+                <div style="font-size:1.8rem;">✅</div>
+            `;
+            description = '🔥 Evaporation finished: Water vaporized, white sugar crystals remain. Sugar and sand are fully separated!';
+        }
+        phaseDescriptionSpan.innerText = description;
+    }
+
+    function updateProductStatus() {
+        // update right panel: sand, sugar, water based on step
+        if (step === 0) {
+            sandAmountSpan.innerHTML = '🔘 Mixed with sugar (not separated)';
+            sugarAmountSpan.innerHTML = '🔘 Mixed with sand (not recovered)';
+            waterStatusSpan.innerHTML = '💧 No water added yet';
+        }
+        else if (step === 1) {
+            sandAmountSpan.innerHTML = '⏳ Still in mixture (not filtered)';
+            sugarAmountSpan.innerHTML = '🍬 Dissolved in water (solution)';
+            waterStatusSpan.innerHTML = '💧 Present (sugar solution)';
+        }
+        else if (step === 2) {
+            sandAmountSpan.innerHTML = '✅ Separated! (Sand as residue on filter)';
+            sugarAmountSpan.innerHTML = '🧪 Dissolved in filtrate (ready for evaporation)';
+            waterStatusSpan.innerHTML = '💧 Present in sugar solution';
+        }
+        else if (step === 3) {
+            sandAmountSpan.innerHTML = '🏜️ Separated successfully (pure sand)';
+            sugarAmountSpan.innerHTML = '🍬 PURE SUGAR CRYSTALS recovered! 🎉';
+            waterStatusSpan.innerHTML = '💨 Evaporated (water vapor)';
+        }
+    }
+
+    function updateButtonsState() {
+        // reset is always enabled
+        // dissolve: only enabled in step 0 (initial dry mix)
+        dissolveBtn.disabled = (step !== 0);
+        // filter: only enabled when step == 1 (water added, sugar dissolved, mixture ready for filtration)
+        filterBtn.disabled = (step !== 1);
+        // evaporate: only enabled after filtration (step == 2) because we need the sugar solution
+        evaporateBtn.disabled = (step !== 2);
+    }
+
+    function updateStatusMessage() {
+        if (step === 0) {
+            statusMsgDiv.innerHTML = '🧪 Current: Solid mixture of sand and sugar crystals. Add water to dissolve sugar.';
+        } else if (step === 1) {
+            statusMsgDiv.innerHTML = '💧 Water added → sugar fully dissolved, sand particles undissolved. Perform filtration now.';
+        } else if (step === 2) {
+            statusMsgDiv.innerHTML = '🧻 Filtration done! Sand collected on filter paper. Clear sugar solution obtained. Evaporate water to get sugar.';
+        } else if (step === 3) {
+            statusMsgDiv.innerHTML = '✨✨ SEPARATION COMPLETE! Pure sugar recovered by evaporation. Sand isolated by filtration. Great chemistry! ✨✨';
+        }
+    }
+
+    // ----- action functions with validation and logical flow -----
+    function addWater() {
+        if (step !== 0) {
+            statusMsgDiv.innerHTML = '⚠️ Cannot add water again. Reset experiment to start over.';
+            return;
+        }
+        step = 1;
+        updateUI();
+        // extra feedback
+        const tempMsg = statusMsgDiv.innerHTML;
+        setTimeout(() => {
+            if (step === 1) statusMsgDiv.innerHTML = '💧 Sugar dissolved! The mixture now contains sugar solution and sand. Click "Filtration" next.';
+        }, 50);
+    }
+
+    function performFiltration() {
+        if (step !== 1) {
+            statusMsgDiv.innerHTML = '⚠️ Filtration can only be done after adding water (sugar dissolved). Please add water first!';
+            return;
+        }
+        step = 2;
+        updateUI();
+        setTimeout(() => {
+            if (step === 2) statusMsgDiv.innerHTML = '🧪 Sand separated! You have a clear sugar solution in the flask. Now evaporate the water to obtain sugar.';
+        }, 50);
+    }
+
+    function performEvaporation() {
+        if (step !== 2) {
+            statusMsgDiv.innerHTML = '⚠️ Evaporation requires sugar solution after filtration. Please complete filtration first.';
+            return;
+        }
+        step = 3;
+        updateUI();
+        setTimeout(() => {
+            if (step === 3) statusMsgDiv.innerHTML = '🔥🔥 Evaporation complete! Sugar crystals left behind. Both substances fully separated! 🎉';
+        }, 50);
+    }
+
+    function resetExperiment() {
+        step = 0;
+        updateUI();
+        statusMsgDiv.innerHTML = '🔄 Reset successful. Back to initial dry mixture of sugar and sand. Follow steps: Add Water → Filtration → Evaporation.';
+    }
+
+    // Attach event listeners
+    dissolveBtn.addEventListener('click', addWater);
+    filterBtn.addEventListener('click', performFiltration);
+    evaporateBtn.addEventListener('click', performEvaporation);
+    resetBtn.addEventListener('click', resetExperiment);
+
+    // initial UI render
+    updateUI();
+
+    // Optional: tooltip style for disabled (just UX)
+    const style = document.createElement('style');
+    style.textContent = `
+        button:disabled {
+            cursor: not-allowed;
+            filter: grayscale(0.1);
+            opacity: 0.7;
+        }
+        .step-btn:disabled:hover {
+            transform: none;
+            background: #3c5e3a;
+        }
+        .reset-btn:disabled:hover {
+            background: #8b6b4d;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>
